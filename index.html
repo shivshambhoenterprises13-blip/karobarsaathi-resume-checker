@@ -43,6 +43,8 @@ footer a{color:#0d9488}
 <p><strong>KarobarSaathi</strong> — <a href="https://karobarsaathi.co.in">karobarsaathi.co.in</a></p>
 <p>Your resume text never leaves this device — analysis is 100% local.</p>
 </footer>
+<style>#ks-hist{margin-top:1rem}#ks-hist .hitem{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:.6rem .8rem;margin-top:.4rem;font-size:.85rem;display:flex;justify-content:space-between;gap:1rem}#ks-hist button{background:none;border:0;color:#7c3aed;cursor:pointer;font-size:.8rem}</style>
+<div id="ks-premium" style="margin-top:1.5rem"></div><div id="ks-hist" style="display:none"></div>
 <script>
 const KEYWORDS=['experience','skills','achieved','managed','led','improved','results','certified','python','java','sales','marketing','accounting','communication','team','project','revenue','growth'];
 const ACTION_VERBS=['achieved','managed','led','improved','created','developed','increased','reduced','launched','delivered','generated','optimized'];
@@ -72,6 +74,17 @@ function analyze(){
     '<div class="card"><h3 style="margin:0 0 .5rem">Keywords</h3><div class="chips">'+(missing.length?missing:kwHits).slice(0,14).map(k=>'<span class="chip '+(missing.includes(k)?'miss':'hit')+'">'+esc(k)+'</span>').join('')+'</div>'+(kwHits.length?'<p style="font-size:.75rem;color:#64748b;margin-top:.6rem">Found: '+esc(kwHits.slice(0,8).join(', '))+'</p>':'')+'</div>'+
     '<div class="card"><h3 style="margin:0 0 .5rem">Suggestions</h3><ul>'+(sug.length?sug.map(s=>'<li>'+esc(s)+'</li>').join(''):'<li style="color:#059669">Resume looks ATS-ready!</li>')+'</ul></div>';
 }
+</script>
+<script src="ks-premium.js"></script>
+<script>
+
+KSPremium.mount('resume-checker','ks-premium',{features:['Score history','Printable report'],onChange:function(s){document.getElementById('ks-hist').style.display=s==='premium'?'block':'none';if(s==='premium')renderHist()}});
+var _an=analyze;
+analyze=function(){_an();if(KSPremium.active('resume-checker'))saveHist()};
+function hist(){try{return JSON.parse(localStorage.getItem('ks_hist_res')||'[]')}catch(e){return[]}}
+function saveHist(){var t=document.getElementById('out').innerText;if(!t)return;var h=hist();h.unshift({t:new Date().toLocaleString(),x:t.slice(0,400)});localStorage.setItem('ks_hist_res',JSON.stringify(h.slice(0,10)))}
+function renderHist(){var h=hist(),el=document.getElementById('ks-hist');el.innerHTML='<h3 style="margin:.5rem 0">Check history</h3>'+(h.length?h.map(function(x){return '<div class="hitem"><span>'+x.t.replace(/</g,'&lt;')+'</span><span style="font-size:.75rem;max-height:60px;overflow:hidden">'+x.x.replace(/</g,'&lt;')+'</span></div>'}).join(''):'<p style="color:#888;font-size:.85rem">Run a check to save results.</p>')+'<button onclick="window.print()" style="margin-top:.6rem;padding:.5rem 1rem;background:#7c3aed;color:#fff;border:0;border-radius:8px;cursor:pointer">Print / Save as PDF</button>';}
+
 </script>
 </body>
 </html>
